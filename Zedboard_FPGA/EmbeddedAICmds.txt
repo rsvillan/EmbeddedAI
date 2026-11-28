@@ -12,17 +12,15 @@ sudo ip link set dev enx000a35001e53 up
 
 GET DATA FROM SD CARD:
 
-sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc1_w_int16.bin .
-sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc1_b_int16.bin .
-sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc2_b_int16.bin .
-sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc2_w_int16.bin .
-sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights_int16.h .
+sudo cp /run/media/ZEDBOARD-mmcblk0p1/cpu_inference.c .
+sudo cp /run/media/ZEDBOARD-mmcblk0p1/fpga_cnn_inference.c .
+sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights.bin .
 
 
 GCC/COMPILE
 
 sudo gcc -O3 fpga_cnn_inference.c -o fpga_cnn_inference -lm
-
+sudo ./fpga_cnn_inference
 
 PETALINUX:
 

@@ -24,18 +24,66 @@ This project develops an end-to-end hardware-accelerated inference pipeline brid
 
 ## Setup and Execution Instructions
 
-*(Detailed instructions will be added as the project progresses toward the final submission on November 30, 2026).*
-
 ### Prerequisites
 
-* **Hardware:** Raspberry Pi 4B, ZedBoard FPGA, MIPI Camera.
-* **Software:** PetaLinux, AMD Vivado, VS Code, Python 3.14 (uv environment), PyTorch.
+* **Hardware:** Avnet ZedBoard (Zynq-7000 `XC7Z020`), Raspberry Pi 4B, MIPI Camera, Ethernet cable, microSD card (FAT32 + ext4 partitions).
+* **Software:** AMD Vivado 2025.2, PetaLinux 2026.1 (Ubuntu 22.04 / WSL2), Python 3.14 (`uv`), PyTorch, OpenCV, `rpicam-vid`.
 
-### Running the Project
+### 1. Train & Export INT8 Weights (Host PC)
 
-1. [Placeholder: Instructions to flash and boot PetaLinux on the ZedBoard]
-2. [Placeholder: Instructions to start the Python streaming script on the Raspberry Pi]
-3. [Placeholder: Instructions to initialize the AXI DMA transfer via `/dev/uio` or `udmabuf`]
+1. Open `ModelTraining/ZedboardModel.ipynb` and run all cells to train `ZedBoardCNN` (`Conv1 1->32`, `Conv2 32->64`, `FC1 3136->128`, `FC2 128->10`) on MNIST with affine augmentation.
+2. Verify the hardware-emulated INT8 test accuracy and confirm `weights.bin` (**421,642 bytes**) is exported.
+
+### 2. Build FPGA Bitstream & PetaLinux Image (Optional — Prebuilt Artifacts Included)
+
+1. **Vivado (`Zedboard_FPGA/EmbeddedAI`)**: Open `EmbeddedAI.xpr` in Vivado 2025.2. Block design `design_3.bd` connects:
+   * `conv2d_ip_0` (Conv1 + ReLU) ↔ `axi_dma_0` (`0x40400000`, `S_AXI_HP0`)
+   * `conv2_ip_0` (Conv2 + ReLU) ↔ `axi_dma_1` (`0x40410000`, `S_AXI_HP1`)
+   Run Synthesis, Implementation, `write_bitstream`, and export `design_3_wrapper.xsa`.
+2. **PetaLinux (WSL2 Ubuntu 22.04)**:
+   * Ensure `project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dtsi` reserves the 16 MB `no-map` DMA pool (`0x1F000000`–`0x1FFFFFFF`).
+   * Import XSA, build, and package `BOOT.BIN`:
+     ```bash
+     source /home/rsvillan/petalinux/petalinux_install/settings.sh
+     petalinux-config --get-hw-description=/mnt/c/Vivado/EmbeddedAI/design_3_wrapper.xsa --silentconfig
+     petalinux-build
+     cp /mnt/c/Vivado/EmbeddedAI/EmbeddedAI.runs/impl_1/design_3_wrapper.bit images/linux/system.bit
+     petalinux-package --boot --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot images/linux/u-boot.elf --output images/linux/BOOT.BIN --force
+     ```
+
+### 3. Prepare the ZedBoard SD Card & Boot PetaLinux
+
+1. Copy `BOOT.BIN`, `image.ub`, `boot.scr`, `weights.bin`, `fpga_cnn_inference.c`, and (optionally) `cpu_inference.c` onto the SD card's FAT32 boot partition.
+2. Insert the SD card into the ZedBoard, set boot jumpers to **SD Boot** (`MIO[6:2] = 00110`), connect Ethernet between the Raspberry Pi and ZedBoard, and power on.
+3. On the ZedBoard console, configure the Ethernet interface (`enx000a35001e53`) to `192.168.10.2/24`:
+   ```bash
+   sudo ip addr flush dev enx000a35001e53
+   sudo ip addr add 192.168.10.2/24 dev enx000a35001e53
+   sudo ip link set dev enx000a35001e53 up
+   ```
+
+### 4. Compile & Run Inference on the ZedBoard
+
+1. Copy the source and weights from the SD card to your working directory:
+   ```bash
+   cp /run/media/ZEDBOARD-mmcblk0p1/weights.bin .
+   cp /run/media/ZEDBOARD-mmcblk0p1/fpga_cnn_inference.c .
+   ```
+2. Compile with `-O3` and link `-lm`, then run as `sudo` (required for `/dev/mem` mmap access to `0x40400000`, `0x40410000`, and `0x1F000000`):
+   ```bash
+   sudo gcc -O3 fpga_cnn_inference.c -o fpga_cnn_inference -lm
+   sudo ./fpga_cnn_inference
+   ```
+   *(For a CPU-only timing comparison, compile and run `cpu_inference.c` the same way: `sudo gcc -O3 cpu_inference.c -o cpu_inference -lm && sudo ./cpu_inference`.)*
+
+### 5. Start the Video Stream on the Raspberry Pi
+
+1. Ensure the Raspberry Pi's Ethernet port is on the `192.168.10.x/24` subnet (e.g., `192.168.10.1/24`).
+2. Run the camera streamer (`RaspberryPi/raspPi_Cam.py`), which captures 800x480 YUV420 video via `rpicam-vid`, preprocesses frames to 28x28 grayscale, and streams 784-byte UDP packets to `192.168.10.2:8080`:
+   ```bash
+   python3 RaspberryPi/raspPi_Cam.py
+   ```
+   The ZedBoard console will output digit predictions ($\ge 75\%$ confidence, 1-second temporal averaging) along with `FPGA Conv1`, `FPGA Conv2`, and `Total` per-frame latency (~18 ms / ~55 FPS).
 
 ## Video Presentation
 
