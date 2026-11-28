@@ -16,6 +16,7 @@ sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc1_w_int16.bin .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc1_b_int16.bin .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc2_b_int16.bin .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/fc2_w_int16.bin .
+sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights_int16.h .
 
 
 GCC/COMPILE
