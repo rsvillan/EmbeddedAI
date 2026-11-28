@@ -92,5 +92,5 @@ This project develops an end-to-end hardware-accelerated inference pipeline brid
 ## Citations & Acknowledgements
 
 * Oakland University CSI-4130/5130 Course Materials.
-* [Placeholder: Any open-source Verilog modules, PyTorch repositories, or research papers referenced for the CNN architecture.]
-* [Placeholder: Any external libraries used, e.g., Scikit-learn, SciPy, NumPy.]
+* PyTorch, MNIST, OpenCV, NumPy, AMD Vivado/PetaLinux
+* Gemini AI for formatting
