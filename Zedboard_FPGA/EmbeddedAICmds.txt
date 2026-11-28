@@ -21,7 +21,7 @@ sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights_int16.h .
 
 GCC/COMPILE
 
-sudo gcc cpu_inference.c -o cpu_inference
+sudo gcc -O3 fpga_cnn_inference.c -o fpga_cnn_inference -lm
 
 
 PETALINUX:
