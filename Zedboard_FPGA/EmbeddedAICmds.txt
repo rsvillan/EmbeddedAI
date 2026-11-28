@@ -17,23 +17,36 @@ sudo cp /run/media/ZEDBOARD-mmcblk0p1/fpga_cnn_inference.c .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights.bin .
 
 
-GCC/COMPILE
+GCC/COMPILE:
 
+# FPGA + CPU Hybrid Inference
 sudo gcc -O3 fpga_cnn_inference.c -o fpga_cnn_inference -lm
-
 sudo ./fpga_cnn_inference
 
-PETALINUX:
+# CPU-Only Inference Benchmark
+sudo gcc -O3 cpu_inference.c -o cpu_inference -lm
+sudo ./cpu_inference
+
+
+RASPBERRY PI:
+
+python3 raspPi_Cam.py
+python3 perfect_streamer.py
+
+
+PETALINUX (WSL2):
+# Enter project and load PetaLinux environment
+cd /home/rsvillan/petalinux/embeddedLinuxAI
+source /home/rsvillan/petalinux/petalinux_install/settings.sh
 
 # Hardware change
 petalinux-config --get-hw-description /mnt/c/Vivado/EmbeddedAI/design_3_wrapper.xsa
 
-# Petalinux build
+# PetaLinux build
 petalinux-build
 
-# petalinux export boot for sdcard
+# Copy latest Vivado bitstream (petalinux-build does not overwrite system.bit)
+cp /mnt/c/Vivado/EmbeddedAI/EmbeddedAI.runs/impl_1/design_3_wrapper.bit images/linux/system.bit
+
+# Package BOOT.BIN for SD card
 petalinux-package --boot --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot images/linux/u-boot.elf --output images/linux/BOOT.BIN --force
-
-
-MODEL TRAINING:
-
