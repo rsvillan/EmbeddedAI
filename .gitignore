@@ -1,4 +1,4 @@
-data/*
+**/data/
 
 # Vivado auto-generated directories and files
 *.Xil/
@@ -10,9 +10,10 @@ data/*
 *.sdk/
 *.tmp/
 *.gen/
-.jou
-.log
-.str
+*.jou
+*.log
+*.str
+*.mat
 
 # Compiled binaries and bitstreams
 *.bit
@@ -23,3 +24,7 @@ data/*
 # OS specific files
 .DS_Store
 Thumbs.db
+
+# Weights not ignored, but other bins will
+*.bin
+!weights.bin
