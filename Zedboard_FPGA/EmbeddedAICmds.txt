@@ -20,6 +20,7 @@ sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights.bin .
 GCC/COMPILE
 
 sudo gcc -O3 fpga_cnn_inference.c -o fpga_cnn_inference -lm
+
 sudo ./fpga_cnn_inference
 
 PETALINUX:
