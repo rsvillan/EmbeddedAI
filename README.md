@@ -87,7 +87,7 @@ This project develops an end-to-end hardware-accelerated inference pipeline brid
 
 ## Video Presentation
 
-[Placeholder: Link to the final recorded demo and presentation]
+[Hardware Accelerated Edge AI](https://youtu.be/qW6wVW3FKnU)
 
 ## Citations & Acknowledgements
 
