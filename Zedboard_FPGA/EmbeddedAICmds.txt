@@ -16,6 +16,10 @@ sudo cp /run/media/ZEDBOARD-mmcblk0p1/cpu_inference.c .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/fpga_cnn_inference.c .
 sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights.bin .
 
+# Only for Updated Model Weights. must change name to weights.bin 
+# in order for it to be read by program
+sudo cp /run/media/ZEDBOARD-mmcblk0p1/weights2.bin .
+
 
 GCC/COMPILE:
 
