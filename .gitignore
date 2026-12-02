@@ -28,6 +28,7 @@ Thumbs.db
 # Weights not ignored, but other bins will
 *.bin
 !weights.bin
+*.mp4
 
 # Other
 Final_Poject_Report.md
